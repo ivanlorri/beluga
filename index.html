@@ -98,13 +98,38 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 @keyframes flick{10%,30%,60%{opacity:.2}20%,45%{opacity:1}}
 .peek{position:absolute;z-index:5;width:22%;pointer-events:none;transition:transform .6s ease-out,opacity .6s;opacity:0}
 .g-bottom{display:flex;gap:10px;align-items:flex-end}
-.chat{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;min-height:64px;justify-content:flex-end;font-size:13px}
-.chat .m{background:rgba(53,40,77,.85);border-radius:10px;padding:4px 9px;animation:pop .25s;overflow-wrap:anywhere}
-.chat .m b{color:var(--mint);font-weight:600;margin-right:4px}
-.chat .m.old{opacity:.5}
+.think{flex:1;min-width:0;display:flex;gap:8px;align-items:flex-end;min-height:60px}
+.think .face{width:42px;flex:none}
+.think .face svg{width:100%;display:block}
+.think .bub{background:var(--plum);border-radius:14px 14px 14px 4px;padding:7px 11px;font-family:var(--f-hand);font-size:17px;line-height:1.2;overflow-wrap:anywhere}
+.think .bub.pop{animation:pop .25s}
 @keyframes pop{from{transform:translateY(8px);opacity:0}}
-.live{display:inline-block;background:var(--blood);color:#fff;font-size:10px;font-weight:800;border-radius:4px;padding:1px 5px;margin-bottom:2px;align-self:flex-start;letter-spacing:.06em}
 .ctrls{display:flex;gap:8px}
+.board.blurry{filter:blur(3px) saturate(.6)}
+.board{transition:filter 2.5s}
+.icon-btn.pulse{background:var(--mint);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{transform:scale(1.12)}}
+/* Eye warm-up */
+.eyes-arena{position:relative;height:min(60vw,260px);background:radial-gradient(circle at 50% 50%,#2e2346,#150e22);border-radius:18px;touch-action:none;overflow:hidden}
+.fly{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle,#fffbe0 0 25%,#ffd36e 45%,rgba(255,211,110,0) 70%);box-shadow:0 0 24px 8px rgba(255,211,110,.45);pointer-events:none}
+.fly.on{box-shadow:0 0 34px 14px rgba(159,240,208,.7)}
+.finger{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);pointer-events:none;display:none}
+.bar{height:12px;background:var(--night);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--mint);border-radius:999px;transition:width .1s}
+.blinker{display:grid;place-items:center}
+.blinker svg{width:150px}
+.blink circle[fill="#2b1a2e"],.blink circle[fill="#fff"]{transform:scaleY(.08);transform-box:fill-box;transform-origin:center}
+.far{font-size:64px;text-align:center;line-height:1.1}
+/* Envelope & medal */
+.env{background:#efe2c4;color:var(--paperInk);border-radius:6px;padding:16px;font-family:var(--f-hand);font-size:19px;line-height:1.35;box-shadow:0 6px 18px rgba(0,0,0,.35);transform:rotate(1deg)}
+.env .to{font-family:var(--f-display);font-size:30px;color:#8b2a3c;text-align:center;margin-bottom:6px}
+.medal{display:grid;place-items:center;gap:6px;text-align:center}
+.medal svg{width:150px;animation:swing 2.4s ease-in-out infinite;transform-origin:50% 0}
+@keyframes swing{50%{transform:rotate(-6deg)}}
+.medal b{font-family:var(--f-display);font-weight:400;font-size:24px;color:var(--lamp);text-wrap:balance}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opts button{background:var(--plum2);border-radius:14px;padding:12px 14px;text-align:left;line-height:1.35}
+.opts button:active{background:var(--wall)}
 
 /* Modal */
 .modal{position:fixed;inset:0;z-index:20;background:rgba(14,9,24,.78);display:flex;align-items:flex-end;justify-content:center;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));animation:fade .2s}
@@ -174,74 +199,71 @@ const N=6;
 const LEVELS=[{"hero":[4,3],"exit":[0,3],"pieces":[{"r":3,"c":1,"d":"v","len":2},{"r":3,"c":4,"d":"v","len":3},{"r":1,"c":2,"d":"h","len":3},{"r":2,"c":4,"d":"h","len":2},{"r":0,"c":3,"d":"h","len":2},{"r":5,"c":2,"d":"h","len":2},{"r":3,"c":0,"d":"v","len":2}],"par":3},{"hero":[4,5],"exit":[0,0],"pieces":[{"r":0,"c":4,"d":"h","len":2},{"r":5,"c":3,"d":"h","len":2},{"r":1,"c":4,"d":"v","len":2},{"r":1,"c":0,"d":"v","len":2},{"r":3,"c":3,"d":"h","len":2},{"r":5,"c":0,"d":"h","len":2},{"r":2,"c":1,"d":"v","len":2},{"r":4,"c":1,"d":"h","len":3},{"r":0,"c":2,"d":"v","len":2}],"par":6},{"hero":[5,1],"exit":[0,2],"pieces":[{"r":0,"c":3,"d":"h","len":2},{"r":1,"c":0,"d":"h","len":2},{"r":4,"c":0,"d":"h","len":3},{"r":3,"c":0,"d":"h","len":2},{"r":0,"c":5,"d":"v","len":2},{"r":2,"c":3,"d":"v","len":3},{"r":2,"c":1,"d":"h","len":2},{"r":4,"c":5,"d":"v","len":2},{"r":5,"c":2,"d":"h","len":3},{"r":3,"c":4,"d":"h","len":2}],"par":7},{"hero":[5,4],"exit":[0,5],"pieces":[{"r":0,"c":0,"d":"v","len":2},{"r":1,"c":3,"d":"h","len":2},{"r":4,"c":3,"d":"h","len":2,"heavy":1},{"r":2,"c":4,"d":"h","len":2},{"r":3,"c":1,"d":"h","len":2},{"r":4,"c":0,"d":"v","len":2},{"r":1,"c":1,"d":"v","len":2},{"r":4,"c":2,"d":"v","len":2},{"r":4,"c":5,"d":"v","len":2},{"r":0,"c":2,"d":"h","len":3},{"r":2,"c":0,"d":"v","len":2}],"par":8},{"hero":[5,4],"exit":[0,5],"pieces":[{"r":3,"c":0,"d":"v","len":2},{"r":0,"c":4,"d":"h","len":2},{"r":0,"c":0,"d":"h","len":3},{"r":1,"c":2,"d":"h","len":3},{"r":2,"c":5,"d":"v","len":3},{"r":3,"c":3,"d":"v","len":3},{"r":2,"c":4,"d":"v","len":2,"heavy":1},{"r":3,"c":1,"d":"h","len":2},{"r":4,"c":1,"d":"h","len":2},{"r":1,"c":0,"d":"v","len":2},{"r":2,"c":1,"d":"h","len":2},{"r":5,"c":0,"d":"h","len":2}],"par":10},{"hero":[5,4],"exit":[0,5],"pieces":[{"r":1,"c":2,"d":"v","len":3},{"r":3,"c":0,"d":"v","len":2},{"r":0,"c":5,"d":"v","len":3},{"r":0,"c":3,"d":"v","len":2},{"r":3,"c":3,"d":"h","len":2},{"r":4,"c":1,"d":"v","len":2},{"r":0,"c":4,"d":"v","len":2},{"r":1,"c":1,"d":"v","len":2},{"r":4,"c":2,"d":"h","len":2},{"r":0,"c":0,"d":"v","len":2},{"r":0,"c":1,"d":"h","len":2},{"r":2,"c":3,"d":"h","len":2,"heavy":1},{"r":5,"c":2,"d":"h","len":2,"heavy":1}],"par":14}];
 
 const ROOMS=[
- {name:"Прихожая", em:"🚪", dark:.08, needStr:0, intro:"Всем привет, мои маленькие маньячелло! С вами Белуга. Сегодня лезем в дом Шуршаловых у станции Сходня, Химки: в 1994 году вся семья пропала за одну ночь. Дело так и не раскрыли. Погнали расследовашки!", tip:"Тащи мебель пальцем: она ездит только вдоль себя. Белугу тоже тащи. Цель: дверь наверху."},
- {name:"Гостиная", em:"🛋️", dark:.15, needStr:0, intro:"Тут всё в пылюшке. Телевизор с кассетой «Ну, погоди» и… газета на полу."},
- {name:"Кухня", em:"🍳", dark:.22, needStr:0, intro:"На кухне пахнет корицей. Через тридцать лет. Чат, мне ето не нравится."},
- {name:"Кабинет", em:"🕰️", dark:.3, needStr:1, intro:"Кабинет хозяина. Тут сейфище. Хорошо, что я теперь качок."},
- {name:"Детская", em:"🧸", dark:.4, needStr:1, intro:"Детская. Мишка смотрит прямо на меня. Чат, он моргнул?"},
- {name:"Подвал", em:"🕯️", dark:.6, needStr:2, intro:"Подвал. Свет не работает, только фонарик. Если я пропаду, лайк и подписка обязательны."}
+ {name:"Прихожая", em:"🚪", dark:.08, intro:"Ключ из конверта подошёл. Дверь скрипнула так, будто ждала меня тридцать лет. Пахнет пылюшкой и… корицей? Свет горел где-то в глубине дома. Но всё заставлено мебелью.", tip:"Тащи мебель пальцем: она ездит только вдоль себя. Белугу тоже тащи. Цель: дверь наверху."},
+ {name:"Гостиная", em:"🛋️", dark:.15, intro:"Часы на стене встали на 23:40. На ковре газета. Лежит ровненько, как будто её специально оставили на виду."},
+ {name:"Кухня", em:"🍳", dark:.22, intro:"На столе тарелка пирожков. Им тридцать лет, а они до сих пор пахнут корицей. Мне ето не нравится."},
+ {name:"Кабинет", em:"🕰️", dark:.3, intro:"Кабинет Веры. В углу сейфище размером с холодильничек. Чтобы до него добраться, придётся двигать что-то тяжёлое…"},
+ {name:"Спальня", em:"🛏️", dark:.4, intro:"Спальня Веры. Кровать заправлена. Будто она так и не легла. Или легла… и встала."},
+ {name:"Подвал", em:"🕯️", dark:.6, intro:"Подвал. Фонарик мигает, где-то капает вода. Тянет сквознячком, значит, отсюда есть второй выход."}
 ];
 
 const CLUES=[
- {short:"Детский рисунок: мама, папа, я и тётя Г. с пирожками",
-  html:`<h4>Уличка №1 · детский рисунок</h4>
-  <svg viewBox="0 0 300 150" aria-label="Детский рисунок"><rect width="300" height="150" fill="#fffdf6"/>
-  <g stroke="#3a5bd9" stroke-width="3" fill="none" stroke-linecap="round">
-   <circle cx="45" cy="45" r="13"/><path d="M45 58v40M45 70l-16 12M45 70l16 12M45 98l-12 24M45 98l12 24"/>
-   <circle cx="95" cy="50" r="12"/><path d="M95 62v32M95 72l-14 10M95 72l14 10M80 94h30l-15-32z"/>
-   <circle cx="140" cy="70" r="9"/><path d="M140 79v24M140 86l-10 8M140 86l10 8M140 103l-8 16M140 103l8 16"/></g>
-  <g stroke="#d93a6a" stroke-width="3" fill="none" stroke-linecap="round">
-   <circle cx="225" cy="38" r="14"/><path d="M205 26h40M210 26q15-18 30 0"/><circle cx="214" cy="20" r="4" fill="#d93a6a"/><circle cx="232" cy="16" r="4" fill="#f2a900" stroke="#f2a900"/>
-   <path d="M225 52v48M225 66l-22 6M225 66l22 6M225 100l-12 28M225 100l12 28"/></g>
-  <ellipse cx="262" cy="74" rx="16" ry="8" fill="#e39b4a"/>
-  <text x="20" y="145" font-family="Neucha,cursive" font-size="15" fill="#3a5bd9">мама  папа  я</text>
-  <text x="185" y="145" font-family="Neucha,cursive" font-size="15" fill="#d93a6a">тётя Г. пирожки</text></svg>
-  <div class="cap">На обороте: «Тётя Г. всегда приносит пирожулечки. Мама говорит: не брать».</div>`},
- {short:"Газета: соседка Галина П. «спала и ничего не слышала»",
-  html:`<h4>Уличка №2 · газетная вырезка</h4><div class="news">«Химкинские вести», 15 октября 1994<b>ПРОПАЛА ЦЕЛАЯ СЕМЬЯ</b>В ночь на 14 октября из дома у станции Сходня исчезли супруги Шуршаловы и их дочь. Двери заперты изнутри. Соседка, Галина П., сообщила: «Я в ту ночь спала как убитая и ничего не слышала».</div>`},
- {short:"Чек из аптеки: снотворное ×3, покупатель Г.П., 13.10.1994",
-  html:`<h4>Уличка №3 · чек под холодильником</h4><div class="receipt">АПТЕКА №7  Сходня, г. Химки
-13.10.1994  18:42
-Снотворное «Дрёмушка» ...... ×3
-Мука в/с 2 кг .............. ×1
-ИТОГО: 4 870 руб.
-Покупатель: Г.П. (в долг)</div><div class="cap">Зачем снотворное и мука в один день? Кто-то пёк…</div>`},
- {short:"Письмо: «Галина Павловна, дом мы вам НЕ продадим»",
-  html:`<h4>Уличка №4 · черновик письма в сейфе</h4>«Уважаемая Галина Павловна! Дом мы вам не продадим. Ни за какие деньги. Хватит приходить по вечерам и заглядывать в окна. Пожалуйста.<br>— Шуршаловы, 10.10.94»`},
- {short:"Дневник горничной: Зина у сестры, Гена в Сызрани",
-  html:`<h4>Уличка №5 · дневник горничной Зины</h4>«12 окт. Отпросилась к сестре на выходные, ура! Садовник Гена ещё в пятницу уехал к маме в Сызрань. В доме останутся только хозяева. Галина Павловна сказала, что в четверг занесёт им пирожки. Опять».`},
- {short:"Полароид 13.10.94: в окне за ужином шляпа с цветами",
-  html:`<h4>Уличка №6 · полароид в подвале</h4>
-  <svg viewBox="0 0 300 220" aria-label="Фото ужина"><rect width="300" height="220" fill="#fff"/><rect x="14" y="14" width="272" height="160" fill="#4a3b2e"/>
-  <rect x="180" y="30" width="80" height="70" fill="#1d2440" stroke="#d8c39a" stroke-width="4"/>
-  <circle cx="220" cy="78" r="13" fill="#0c0f1c"/><path d="M196 66h48M202 66q18-22 36 0" stroke="#0c0f1c" stroke-width="5" fill="#0c0f1c"/>
-  <circle cx="208" cy="58" r="4" fill="#e25b7d"/><circle cx="226" cy="54" r="4" fill="#f2c14e"/>
-  <rect x="14" y="130" width="272" height="44" fill="#8a5a3a"/><ellipse cx="110" cy="132" rx="40" ry="10" fill="#e39b4a"/><ellipse cx="110" cy="128" rx="30" ry="6" fill="#f1c27d"/>
-  <circle cx="50" cy="108" r="14" fill="#f2c9a5"/><circle cx="160" cy="110" r="12" fill="#f2c9a5"/>
-  <text x="150" y="205" text-anchor="middle" font-family="Neucha,cursive" font-size="18" fill="#333">13.10.94 ужин с пирогом :)</text></svg>
-  <div class="cap">Присмотрись к окну. Там шляпа. С цветочками.</div>`}
+ {short:"Записка Веры: «пирожки не носи», шляпа Галины на крючке в прихожей",
+  html:`<h4>Уличка №1 · записка на вешалке</h4>«Галочка! Спасибо за пирожки, но я на диете, больше не носи 🙂 Шляпку свою с цветочками ты опять забыла: повесила её на крючок у двери, заберёшь завтра.<br>— В., четверг»<div class="cap">Белуга думает: крючок пустой. Где шляпа?</div>`},
+ {short:"Газета: дверь заперта изнутри. В 23:40 в окне женщина в шляпе Галины",
+  html:`<h4>Уличка №2 · газетная вырезка</h4><div class="news">«Химкинские вести», 15 октября 1994<b>ХОЗЯЙКА ДОМА У СХОДНИ ИСЧЕЗЛА</b>В ночь на 14 октября пропала Вера Шуршалова, 61 год. Входная дверь заперта изнутри, ключ торчит в замке. Соседка Галина П.: «В 23:40 видела в окне Веры женщину в моей шляпе. Решила, Вера примеряет». Горничная Зинаида К. с утра четверга гостит у сестры в Твери. Садовник Геннадий весь вечер был дома, это подтвердила его мама. Племянник и наследник Эдуард в Москве.</div>`},
+ {short:"Чек: снотворное, Сходня, четверг 21:15. В чае осадок, пирожки целые",
+  html:`<h4>Уличка №3 · под холодильником</h4><div class="receipt">АПТЕКА №7  Сходня, г. Химки
+13.10.1994  21:15
+Снотворное «Дрёмушка» ...... ×1
+ИТОГО: 1 290 руб.
+Оплачено наличными</div><div class="cap">Рядом чашка из-под ромашкового чая, на дне белый осадочек. А пирожки на столе все шесть целые.</div>`},
+ {short:"Письмо из сейфа: Зину увольняют, Эдика вычёркивают из завещания",
+  html:`<h4>Уличка №4 · черновик в сейфе</h4>«Зинаида! Две серебряные ложки и бабушкина брошка. Я всё знаю. С пятницы вы у нас не работаете, а в понедельник я иду к участковому.<br>— В.Ш., 12.10.94»<div class="cap">Ниже приписка карандашом: «Завещание переписать. Дом НЕ Эдику. Подумать».</div>`},
+ {short:"Под кроватью билет Тверь → Сходня, прибыл в 20:58. Телеграмма: Эдик в Москве",
+  html:`<h4>Уличка №5 · спальня</h4><div class="receipt">ПРИГОРОДНЫЙ БИЛЕТ
+ТВЕРЬ → СХОДНЯ
+13.10.94  отпр. 17:52
+в пути 3 ч 06 мин</div><div class="receipt" style="margin-top:8px">ТЕЛЕГРАММА  МОСКВА 13.10
+ТЁТЯ ВЕРА ПРИЕХАТЬ НЕ МОГУ ТЧК
+ЗАЧЁТ ПЯТНИЦУ ТЧК ЭДИК</div><div class="cap">Билет лежал под кроватью. Кто-то наклонялся. Или прятался.</div>`},
+ {short:"У лаза в сад шляпа Галины. В ней длинный рыжий волос",
+  html:`<h4>Уличка №6 · подвал</h4>
+  <svg viewBox="0 0 300 190" aria-label="Шляпа у лаза"><rect width="300" height="190" fill="#2a2030"/>
+  <g fill="#4a3442" stroke="#2a2030" stroke-width="3">${[0,1,2,3,4,5].map(r=>[0,1,2,3,4,5].map(c=>`<rect x="${c*52-(r%2)*26}" y="${r*26}" width="52" height="26"/>`).join("")).join("")}</g>
+  <path d="M190 160V92q0-34 40-34t40 34v68z" fill="#0d0912"/><path d="M200 160V96q0-26 30-26" stroke="#5c4652" stroke-width="3" fill="none"/>
+  <rect x="0" y="160" width="300" height="30" fill="#3b2e36"/>
+  <ellipse cx="105" cy="158" rx="60" ry="12" fill="#c9a77c"/><path d="M72 156q4-40 33-40t33 40z" fill="#d9b88c"/><path d="M73 148q32 8 64 0" stroke="#8b2a3c" stroke-width="6" fill="none"/>
+  <circle cx="86" cy="140" r="7" fill="#e25b7d"/><circle cx="100" cy="134" r="6" fill="#f2c14e"/><circle cx="114" cy="138" r="7" fill="#9ff0d0"/>
+  <path d="M120 156q14-20 24-6t22 -4" stroke="#e0662a" stroke-width="2" fill="none"/>
+  <text x="150" y="182" text-anchor="middle" font-family="Neucha,cursive" font-size="15" fill="#f6e5c3">лаз в сад · открывается только изнутри</text></svg>
+  <div class="cap">Шляпа с цветочками. Та самая. А в ней длинный рыжий волос.</div>`}
 ];
 
 const SUSPECTS=[
- {id:"gena",e:"👨‍🌾",nm:"Садовник Гена",d:"угрюмый, копал клумбы",no:"Гена с пятницы сидел у мамы в Сызрани. Перечитай уличку №5!"},
- {id:"zina",e:"🧹",nm:"Горничная Зина",d:"знала все ключи",no:"Зина была у сестры, она же сама ето написала. Уличка №5!"},
- {id:"tamara",e:"👵",nm:"Галина Павловна",d:"соседка, милая, печёт",yes:true},
- {id:"ghost",e:"👻",nm:"Призрак подвала",d:"шуршит по ночам",no:"Призраки не покупают снотворное в долг. Наверное. Глянь улички №1 и №3."}
+ {id:"galina",e:"👵",nm:"Галина Павловна",d:"седенькая соседка, печёт",no:"Шляпа её, да. Но шляпа висела в прихожей у Веры, а пирожки так никто и не тронул. Похоже, кто-то хотел, чтобы подумали на неё. Улички №1 и №3."},
+ {id:"gena",e:"👨‍🌾",nm:"Садовник Гена",d:"угрюмый, копал клумбы",no:"Угрюмый, но мама подтвердила: весь вечер был дома. И мотива у Гены нет. Уличка №2."},
+ {id:"edik",e:"🧑‍🎓",nm:"Племянник Эдик",d:"наследник, учится в Москве",no:"Мотив есть: его хотели вычеркнуть из завещания. Но в четверг он сидел в Москве, телеграмма с почты не врёт. Уличка №5."},
+ {id:"zina",e:"🧹",nm:"Горничная Зина",d:"рыжая, знала все ключи и ходы",yes:true}
+];
+const METHODS=[
+ {t:"Принесла Вере пирожки Галины со снотворным",no:"Пирожки целые, все шесть. Вера была на диете. Уличка №3."},
+ {t:"Вернулась вечерней электричкой, подсыпала снотворное в ромашковый чай, надела шляпу Галины и ушла через подвальный лаз",yes:true},
+ {t:"Ушла через дверь и заперла её снаружи своим ключом",no:"Ключ торчал в замке изнутри. Снаружи так не запрёшь. Уличка №2."}
 ];
 
-const USERS=["маньячелло","кудряшка_фан","трукрайм_таня","ужастик228","белугофил","мурашечка","пирожулька","ночной_совёнок"];
-const CHAT={
- start:["Белуга, не ходи тудой 😱","ооо новая расследовашка","я уже под одеялком","лайк если тоже мурашечки","кудряшки на месте, можно начинать"],
- move:["ето шкаф или там ктото стоит??","двигай табуреточку, двигай","страшнинько...","слышали скрип??","я бы уже убежала","Белуга ты храбрюлечка","чат, а где пирожулечки","ну ты мозг","мама спрашивает почему я кричу"],
- spooky:["ОНО ПОДХОДИТ","у меня свет моргнул в комнате ето нормально?","Белуга быстрее!!!","тук... тук...","я не трушу. я просто выключила звук","СЗАДИ","кто-то шагает наверху 😨"],
- heavy:["тяжеленько 😅 надо в качалочку","качалочка зовёт!","ножки, попа, сила: потом сейф"],
- win:["УЛИЧКА!!!","расследовашка идёт как по маслу","кудряшки детектива не подводят 🔍","Шерлок в кудряшках","я плачу, ето гениально"]
+const THINK={
+ start:["так, спокойно, я детективка","мурашечки по кудряшкам","кто тут шуршит?","пахнет пылюшкой и тайной"],
+ move:["двигай табуреточку, двигай","ето шкаф или там ктото стоит??","я не трушу, я анализирую","мозг на максималочку","ой, скрипнуло","страшнинько… но интересненько"],
+ spooky:["ОНО ПОДХОДИТ?","кто-то шагает наверху 😨","я просто моргнула. да. просто.","тук… тук…","СЗАДИ? нет. фух.","свет моргнул ето нормально?"],
+ heavy:["тяжеленький… надо подкачаться","не шелохнулся. кудряшки да, он нет"],
+ win:["уличка!!!","кудряшки детектива не подводят 🔍","Шерлок в кудряшках","я гениальнюшка"]
 };
-const ROOMCHAT={4:["тётя_галя_не_я","Галина Павловна хорошая женщина, не трогайте её"],5:["тётя_галя_не_я","не ходи в подвал, деточка. пирожок хочешь?"]};
+const ROOMTHINK={1:"23:40… где-то я уже видела ето время",2:"пирожки целые. а чай?",3:"сейф. а в сейфе? секретики",4:"под кроватью что-то шуршит. или ето я",5:"фонарик, не подводи"};
 
 /* ---------- save ---------- */
-const KEY="beluga-case1";
-let S={stars:{},clues:[],str:0,solved:false,sound:true,seenTip:false};
+const KEY="beluga-case1-v2";
+let S={stars:{},clues:[],str:0,eyes:false,solved:false,sound:true,seenTip:false};
 try{const raw=localStorage.getItem(KEY);if(raw)S=Object.assign(S,JSON.parse(raw));}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
@@ -313,7 +335,7 @@ function toast(t){const el=h(`<div class="toast"></div>`);el.textContent=t;docum
 function modal(html,onMount){closeModal();const m=h(`<div class="modal"><div class="sheet">${html}</div></div>`);document.body.appendChild(m);if(onMount)onMount(m.firstElementChild);return m}
 function closeModal(){document.querySelectorAll(".modal").forEach(m=>m.remove())}
 function starsHTML(n){return [1,2,3].map(i=>`<span class="${i<=n?"":"off"}">★</span>`).join("")}
-function unlocked(i){if(i===0)return true;if(S.stars[i-1]==null)return false;return S.str>=ROOMS[i].needStr}
+function unlocked(i){if(i===0)return true;if(S.stars[i-1]==null)return false;return true}
 function nextRoom(){for(let i=0;i<ROOMS.length;i++)if(S.stars[i]==null)return i;return -1}
 
 /* ---------- title ---------- */
@@ -327,7 +349,7 @@ function showTitle(){
   <button class="btn" id="go">${started?"Продолжать расследовашки":"Начинашки"}</button>
   <div class="hint">Лучше играть со звуком. И на работе.</div></section>`);
  app.appendChild(el);
- el.querySelector("#go").onclick=()=>{ac();if(!started){showRoomIntro(0)}else showMap()};
+ el.querySelector("#go").onclick=()=>{ac();if(!started){showPrologue(0)}else showMap()};
 }
 
 /* ---------- map ---------- */
@@ -337,34 +359,45 @@ function showMap(){
  const total=Object.values(S.stars).reduce((a,b)=>a+b,0);
  const nx=nextRoom();
  const el=h(`<section class="screen" id="map">
-  <div class="map-head"><button class="icon-btn" id="home" aria-label="На главный экран">🏠</button><div class="t"><h2>Дом Шуршаловых</h2><small>Сходня, Химки · 1994 год · не раскрыто${S.solved?"… было":""}</small></div></div>
-  <div class="stats"><span class="chip">🔍 Улички: ${S.clues.length}/6</span><span class="chip">★ ${total}/18</span><span class="chip">💪 Сила: ${S.str}</span></div>
+  <div class="map-head"><button class="icon-btn" id="home" aria-label="На главный экран">🏠</button><div class="t"><h2>Дом Шуршаловых</h2><small>Сходня, Химки · 1994 · ${S.solved?"дело №1 раскрыто":"Вера Шуршалова пропала"}</small></div></div>
+  <div class="stats"><span class="chip">🔍 Улички: ${S.clues.length}/6</span><span class="chip">★ ${total}/18</span></div>
   <div class="rooms">${ROOMS.map((r,i)=>{const lk=!unlocked(i);const st=S.stars[i];
-   let why="";if(lk&&S.stars[i-1]!=null&&S.str<r.needStr)why=`<span class="lockwhy">нужна Сила ${r.needStr} → качалочка</span>`;
+   let why="";
    return `<button class="room ${i===nx&&!lk?"next":""} ${lk?"locked":""}" data-i="${i}"><span class="em">${lk?"🔒":r.em}</span><span class="num">Комната ${i+1}</span><span class="nm">${r.name}</span>${why}<span class="st">${st!=null?starsHTML(st):lk?"":"новая"}</span></button>`}).join("")}</div>
   <div class="map-actions">
    <button class="btn ghost" id="cork">📌 Доска уличек</button>
-   <button class="btn ghost" id="gym">🏋️ Качалочка</button>
+   <button class="btn ghost" id="letter">✉️ Письмо</button>
    ${S.clues.length===6?`<button class="btn red wide" id="accuse">${S.solved?"Финал ещё разок":"Назвать виновного"}</button>`:""}
   </div>
   <button class="reset" id="reset">начать дело заново</button></section>`);
  app.appendChild(el);
  el.querySelector("#home").onclick=showTitle;
  el.querySelectorAll(".room").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;
-  if(!unlocked(i)){sfx.no();if(S.stars[i-1]!=null&&S.str<ROOMS[i].needStr){toast("Сейфик тяжеленький. Сначала качалочка!")}else toast("Сначала пройди комнату "+i);return}
+  if(!unlocked(i)){sfx.no();toast("Сначала пройди комнату "+i);return}
   showRoomIntro(i)});
  el.querySelector("#cork").onclick=showCork;
- el.querySelector("#gym").onclick=()=>showGym(null);
+ el.querySelector("#letter").onclick=()=>modal(`<h3>Письмо</h3>${LETTER}<div class="row"><button class="btn" id="cl">Закрыть</button></div>`,x=>x.querySelector("#cl").onclick=closeModal);
  const acc=el.querySelector("#accuse");if(acc)acc.onclick=showAccuse;
  let armed=false;const rs=el.querySelector("#reset");
  rs.onclick=()=>{if(!armed){armed=true;rs.textContent="точно? нажми ещё раз — всё сотрётся";setTimeout(()=>{armed=false;rs.textContent="начать дело заново"},3000);return}
   S={stars:{},clues:[],str:0,solved:false,sound:S.sound,seenTip:false};save();showTitle()};
 }
 
-/* ---------- room intro ---------- */
+/* ---------- prologue & room intro ---------- */
+const LETTER=`<div class="env"><div class="to">БЕЛУГЕ</div>Ты дочитываешь трукрайм до конца, даже когда страшно. Поэтому пишу тебе.<br><br>Узнай, что случилось с Верой Шуршаловой. Ключ подойдёт к двери.<br><br>— В.</div>`;
+function showPrologue(k){
+ const P=[
+  {h:"Пятница, 23:47",p:"Белуга едет домой из зала. Ножки гудят, кудряшки мокрые. Электричка встаёт на Сходне: «по техническим причинам». Следующая через сорок минут."},
+  {h:"Дом у платформы",p:"Прямо у станции стоит старый дом с заколоченными окнами. Говорят, в нём никто не живёт с 1994 года. Но в одном окне горит свет. Тёплый, жёлтый. И кто-то задёргивает занавеску."},
+  {h:"Конверт",p:"На калитке висит почтовый ящик. Из него торчит конверт. На конверте её имя. Внутри старый ключ и записка:",letter:true}
+ ][k];
+ modal(`<h3>${P.h}</h3><div class="stream">${heroSVG()}<p>${P.p}</p></div>${P.letter?LETTER+`<p style="color:var(--muted)">Откуда они знают, как меня зовут?..</p>`:""}
+  <div class="row"><button class="btn" id="ok">${k<2?"Дальше":"Войти в дом"}</button></div>`,s=>{
+  s.querySelector("#ok").onclick=()=>{if(k<2)showPrologue(k+1);else showRoomIntro(0)}});
+}
 function showRoomIntro(i){
  const r=ROOMS[i];
- modal(`<div class="live">● LIVE · комната ${i+1}</div><h3>${r.name}</h3>
+ modal(`<h3>${r.name}</h3>
   <div class="stream">${heroSVG()}<p>${r.intro}</p></div>
   ${i===0||!S.seenTip?`<p style="color:var(--mint)">${ROOMS[0].tip}</p>`:""}
   <div class="row"><button class="btn" id="ok">Погнали</button></div>`,s=>{
@@ -373,7 +406,7 @@ function showRoomIntro(i){
 
 /* ---------- game ---------- */
 let G=null;
-function stopGame(){if(G){window.removeEventListener("resize",G.onResize);clearTimeout(G.peekT);G=null}}
+function stopGame(){if(G){window.removeEventListener("resize",G.onResize);clearTimeout(G.peekT);clearTimeout(G.eyeT);G=null}}
 function startGame(idx){
  stopGame();
  const L=LEVELS[idx], R=ROOMS[idx];
@@ -383,12 +416,12 @@ function startGame(idx){
    <div class="t"><div class="rn">${R.em} ${R.name}</div><div class="mv" id="mv"></div></div>
    <button class="icon-btn" id="snd" aria-label="Звук">${S.sound?"🔊":"🔇"}</button></div>
   <div class="board-zone" id="zone"><div class="house" id="house"><div class="wallband" id="wall"></div><div class="board" id="board"><div class="exitmat" id="mat"></div><div class="dark" id="dark"></div><div class="peek" id="peek">${ghostSVG}</div></div></div></div>
-  <div class="g-bottom"><div class="chat" id="chat"><span class="live">● LIVE · 1 337 зрителей</span></div>
-   <div class="ctrls"><button class="icon-btn" id="undo" aria-label="Отменить ход">↩️</button><button class="icon-btn" id="restart" aria-label="Заново">🔄</button></div></div>
+  <div class="g-bottom"><div class="think"><span class="face">${heroSVG()}</span><span class="bub" id="bub">…</span></div>
+   <div class="ctrls"><button class="icon-btn pulse" id="eyesbtn" aria-label="Разминка для глаз" hidden>👁️</button><button class="icon-btn" id="undo" aria-label="Отменить ход">↩️</button><button class="icon-btn" id="restart" aria-label="Заново">🔄</button></div></div>
  </section>`);
  app.appendChild(el);
  const board=el.querySelector("#board"), wall=el.querySelector("#wall"), dark=el.querySelector("#dark"), peek=el.querySelector("#peek"), mat=el.querySelector("#mat");
- const pieces=L.pieces.map((p,i)=>({...p,i,req:p.heavy?R.needStr:0}));
+ const pieces=L.pieces.map((p,i)=>({...p,i,req:p.heavy?1:0}));
  const hero={r:L.hero[0],c:L.hero[1]};
  G={idx,L,R,pieces,hero,moves:0,hist:[],cell:50,els:[],heroEl:null,done:false,peekT:0};
  const colors=["#f6b7c8","#b9e3d0","#c9b6f0","#f7d58c","#a9cdf2","#f2b38e","#d6e9a8"];
@@ -418,10 +451,11 @@ function startGame(idx){
  G.onResize=()=>{if(G&&!G.done)layout()};
  window.addEventListener("resize",G.onResize);
  el.querySelector("#back").onclick=showMap;
+ el.querySelector("#eyesbtn").onclick=offerEyes;
  el.querySelector("#snd").onclick=e=>{S.sound=!S.sound;save();e.currentTarget.textContent=S.sound?"🔊":"🔇"};
  el.querySelector("#undo").onclick=()=>{if(!G.hist.length||G.done)return;const s=G.hist.pop();restore(s);G.moves--;sfx.slide();updateHUD()};
- el.querySelector("#restart").onclick=()=>{if(G.done)return;if(G.hist.length){restore(G.hist[0]);G.hist=[];G.moves=0;sfx.creak();updateHUD();chat(pick(USERS),"заново? правильно, я бы тоже испугалась")}};
- requestAnimationFrame(()=>{layout();chat(pick(USERS),pick(CHAT.start));if(ROOMCHAT[idx])setTimeout(()=>G&&chat(ROOMCHAT[idx][0],ROOMCHAT[idx][1]),2500)});
+ el.querySelector("#restart").onclick=()=>{if(G.done)return;if(G.hist.length){restore(G.hist[0]);G.hist=[];G.moves=0;sfx.creak();updateHUD();think("заново. умные девочки так и делают")}};
+ requestAnimationFrame(()=>{layout();think(pick(THINK.start));if(ROOMTHINK[idx])setTimeout(()=>G&&G.idx===idx&&think(ROOMTHINK[idx]),3500);if(idx===5&&!S.eyes)G.eyeT=setTimeout(()=>tiredEyes(true),2600)});
 }
 function snapState(){return {p:G.pieces.map(p=>[p.r,p.c]),h:[G.hero.r,G.hero.c]}}
 function restore(s){G.pieces.forEach((p,i)=>{p.r=s.p[i][0];p.c=s.p[i][1];place(i,true)});G.hero.r=s.h[0];G.hero.c=s.h[1];place(-1,true)}
@@ -441,7 +475,7 @@ function bindDrag(e,i){
  e.addEventListener("pointerdown",ev=>{
   if(!G||G.done)return;ev.preventDefault();ac();
   const o=i<0?G.hero:G.pieces[i];
-  if(i>=0&&o.req>S.str){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");sfx.no();buzz(60);chat(pick(USERS),pick(CHAT.heavy));return}
+  if(i>=0&&o.req>S.str){e.classList.remove("shake");void e.offsetWidth;e.classList.add("shake");sfx.no();buzz(60);think(pick(THINK.heavy));setTimeout(()=>{if(G&&!G.done&&S.str<1)offerGym()},450);return}
   try{e.setPointerCapture(ev.pointerId)}catch(_){}
   st={x:ev.clientX,y:ev.clientY,axis:i<0?null:o.d,rg:i<0?null:range(i,o.d),off:0};
   e.classList.remove("snap");
@@ -467,7 +501,7 @@ function updateHUD(){
  const {moves,L,R,hero,cell}=G;
  document.getElementById("mv").textContent=`Ходы: ${moves} · на 3★: ${L.par}`;
  const over=Math.max(0,(moves-L.par)/Math.max(4,L.par));
- const a=Math.min(.9,R.dark+over*.35);
+ const base=G.idx===5&&S.eyes?.3:R.dark;const a=Math.min(.9,base+over*.35);
  const x=hero.c*cell+cell/2,y=hero.r*cell+cell/2;
  document.getElementById("dark").style.background=`radial-gradient(circle at ${x}px ${y}px, rgba(255,230,160,.10) 0, rgba(20,10,35,0) ${cell*1.1}px, rgba(20,10,35,${a}) ${cell*3.2}px)`;
 }
@@ -477,9 +511,9 @@ function afterMove(i){
  updateHUD();
  if(hero.r===L.exit[0]&&hero.c===L.exit[1]){win();return}
  if(moves>L.par&&Math.random()<.45){
-  chat(pick(USERS),pick(CHAT.spooky));
+  think(pick(THINK.spooky));
   if(Math.random()<.5){sfx.step();spook()}
- }else if(Math.random()<.3)chat(pick(USERS),pick(CHAT.move));
+ }else if(Math.random()<.3)think(pick(THINK.move));
  if(moves===L.par+3){const d=document.getElementById("dark");d.classList.remove("flicker");void d.offsetWidth;d.classList.add("flicker");sfx.creak()}
 }
 function spook(){
@@ -493,17 +527,13 @@ function spook(){
  p.style.transform=side===0?"translateY(-45%)":side===1?"translateX(55%)":"translateX(-55%)";
  clearTimeout(G.peekT);G.peekT=setTimeout(()=>{if(p){p.style.opacity="0";p.style.transform="none"}},1400);
 }
-function chat(u,t){
- const c=document.getElementById("chat");if(!c)return;
- const m=document.createElement("div");m.className="m";const b=document.createElement("b");b.textContent=u;m.appendChild(b);m.appendChild(document.createTextNode(t));
- c.appendChild(m);const ms=c.querySelectorAll(".m");ms.forEach((x,k)=>x.classList.toggle("old",k<ms.length-1));if(ms.length>3)ms[0].remove();
-}
+function think(t){const b=document.getElementById("bub");if(!b)return;b.textContent=t;b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}
 function win(){
  const g=G;g.done=true;
  const door=document.getElementById("door");if(door)door.classList.add("open");
  sfx.win();buzz([30,40,30]);
  g.heroEl.classList.add("leaving");g.heroEl.style.transform=`translate(${g.hero.c*g.cell}px,${-g.cell}px) scale(.6)`;
- chat(pick(USERS),pick(CHAT.win));
+ think(pick(THINK.win));
  const stars=g.moves<=g.L.par?3:g.moves<=Math.ceil(g.L.par*1.5)+1?2:1;
  const first=S.stars[g.idx]==null;
  S.stars[g.idx]=Math.max(S.stars[g.idx]||0,stars);
@@ -523,13 +553,12 @@ function afterRoom(i,first){
  closeModal();
  const n=i+1;
  if(n>=ROOMS.length){if(!S.solved)showAccuse();else showMap();return}
- if(S.str<ROOMS[n].needStr){showGymIntro(n);return}
- if(first)showRoomIntro(n);else showMap();
+  if(first)showRoomIntro(n);else showMap();
 }
 
 /* ---------- cork board ---------- */
 function showCork(){
- modal(`<h3>Доска уличек</h3><p style="color:var(--muted)">Красные ниточки сами тянутся. Кто же в шляпе с цветочками?</p>
+ modal(`<h3>Доска уличек</h3><p style="color:var(--muted)">По одной улички врут. Вместе говорят правду. Тапни карточку, чтобы перечитать.</p>
   <div class="cork" id="ck">${CLUES.map((c,i)=>S.clues.includes(i)?`<button class="card" data-i="${i}"><span class="pin"></span><div class="n">№${i+1}</div>${c.short}</button>`:`<div class="card empty"><span class="pin"></span>?</div>`).join("")}</div>
   <div class="row"><button class="btn" id="cl">Закрыть</button></div>`,s=>{
   s.querySelector("#cl").onclick=()=>{closeModal()};
@@ -547,16 +576,21 @@ function drawStrings(ck){
  ck.appendChild(svg);
 }
 
-/* ---------- gym ---------- */
-function showGymIntro(n){
- modal(`<div class="live">● LIVE</div><h3>Нужна качалочка</h3>
-  <div class="stream">${heroSVG()}<p>Чат, дальше ${ROOMS[n].name.toLowerCase()}, а там ${n===5?"гроб и сейф. Да, гроб. Тяжёлый.":"сейфище."} Одна я его не сдвину. Делаем подходик!</p></div>
-  <div class="row"><button class="btn" id="ok">В качалочку 🏋️</button></div>`,s=>s.querySelector("#ok").onclick=()=>showGym(n));
+/* ---------- gym (inside a level) ---------- */
+function offerGym(){
+ if(document.querySelector(".modal"))return;
+ modal(`<h3>Не поддаётся!</h3>
+  <div class="stream">${heroSVG()}<p>Ммм… тяжеленький. Кудряшки трясутся, а он нет. Вон у Вериного кресла гантельки валяются. Подкачаюсь прямо тут.</p></div>
+  <div class="row"><button class="btn ghost" id="no">Сама подумаю</button><button class="btn" id="ok">Подкачаться 🏋️</button></div>`,s=>{
+  s.querySelector("#no").onclick=closeModal;
+  s.querySelector("#ok").onclick=()=>showGym(()=>{
+   G&&G.els.forEach(e=>{const b=e.querySelector(".badge");if(b)b.textContent="💪✓"});
+   think("теперь я мощулечка. двигаем!")});
+ });
 }
-function showGym(nextIdx){
+function showGym(onDone){
  const REPS=10;let reps=0,pos=0,dir=1,speed=.9,zoneW=.26,zoneX=.37,raf=0,last=0,busy=false;
- const target=Math.min(2,S.str+1);
- const m=modal(`<h3>Качалочка</h3><p>Жми, когда огонёк в мятной зоне. ${REPS} повторюшек = +1 к Силе.</p>
+ modal(`<h3>Качалочка</h3><p>Жми, когда огонёк в мятной зоне. ${REPS} повторюшек, и сейфик поедет.</p>
   <div class="gym-art"><svg viewBox="0 0 150 150" aria-hidden="true">
    <g class="lift" id="lift"><rect x="10" y="40" width="130" height="7" rx="3" fill="#9aa3b5"/><rect x="6" y="26" width="14" height="36" rx="4" fill="#ec4d68"/><rect x="130" y="26" width="14" height="36" rx="4" fill="#ec4d68"/>
    <rect x="38" y="44" width="10" height="26" rx="5" fill="#f6d2b8"/><rect x="102" y="44" width="10" height="26" rx="5" fill="#f6d2b8"/></g>
@@ -564,7 +598,7 @@ function showGym(nextIdx){
    <g transform="translate(35 40) scale(.8)">${heroSVG().replace('<svg viewBox="0 0 100 100" aria-hidden="true">','').replace('</svg>','')}</g></svg></div>
   <div class="meter"><div class="zone" id="zone"></div><div class="mark" id="mark"></div></div>
   <div class="reps" id="reps">${"<i></i>".repeat(REPS)}</div>
-  <div class="gym-msg" id="gmsg">Сила сейчас: ${S.str}</div>
+  <div class="gym-msg" id="gmsg">ножки, попа, сила</div>
   <button class="btn press" id="press">ЖМИ!</button>
   <button class="btn ghost" id="quit">Потом</button>`,s=>{
   const mark=s.querySelector("#mark"),zone=s.querySelector("#zone"),msg=s.querySelector("#gmsg"),lift=s.querySelector("#lift");
@@ -578,40 +612,136 @@ function showGym(nextIdx){
     lift.classList.add("up");setTimeout(()=>lift.classList.remove("up"),180);
     msg.textContent=pick(["+1 повторюшка!","мощулечка 💪","ножки, попа, сила","ещё! ещё!","кудряшки трясутся от силы"]);
     speed+=.12;zoneW=Math.max(.13,zoneW-.013);zoneX=.08+Math.random()*(.84-zoneW);setZone();
-    if(reps>=REPS){busy=true;cancelAnimationFrame(raf);S.str=Math.max(S.str,target);save();sfx.win();
-     msg.textContent=`Подход закрыт! Сила: ${S.str} 💪`;
-     const p=s.querySelector("#press");p.textContent=nextIdx!=null?"Двигать сейфики →":"Готово";p.onclick=()=>{closeModal();if(nextIdx!=null)showRoomIntro(nextIdx);else showMap()};busy=false;reps=REPS+1}
+    if(reps>=REPS){busy=true;cancelAnimationFrame(raf);S.str=Math.max(S.str,1);save();sfx.win();
+     msg.textContent="Подход закрыт! Теперь сдвину что угодно 💪";
+     const p=s.querySelector("#press");p.textContent="Двигать сейфик →";p.onclick=()=>{closeModal();onDone&&onDone()};busy=false;reps=REPS+1}
    }else{sfx.miss();msg.textContent=pick(["мимо, ну ты чо","не торопись, дыши","техника важнее!","ой, гантелька упала"])}};
   s.querySelector("#press").onclick=press;
-  s.querySelector("#quit").onclick=()=>{cancelAnimationFrame(raf);closeModal();showMap()};
+  s.querySelector("#quit").onclick=()=>{cancelAnimationFrame(raf);closeModal()};
+ });
+}
+
+/* ---------- eye warm-up (inside the cellar level) ---------- */
+function tiredEyes(auto){
+ if(!G||G.done||S.eyes)return;
+ const b=document.getElementById("board");if(b)b.classList.add("blurry");
+ const eb=document.getElementById("eyesbtn");if(eb)eb.hidden=false;
+ think("так… всё плывёт. глаза устали");
+ if(auto)G.eyeT=setTimeout(()=>{if(G&&!G.done&&!document.querySelector(".modal"))offerEyes()},1800);
+}
+function offerEyes(){
+ modal(`<h3>Глаза устали</h3>
+  <div class="stream">${heroSVG()}<p>Белуга, мы правда переживаем за твоё зрение. Весь день экраны, а тут ещё подвал без света. Минута разминки, и ищем дальше.</p></div>
+  <div class="row"><button class="btn ghost" id="no">Потом</button><button class="btn" id="ok">Размяться 👁️</button></div>`,s=>{
+  s.querySelector("#no").onclick=closeModal;
+  s.querySelector("#ok").onclick=showEyes;
+ });
+}
+function showEyes(){
+ const PH=[
+  {t:"Влево-вправо",f:k=>[.5+.4*Math.sin(k),.5]},
+  {t:"Вверх-вниз",f:k=>[.5,.5+.38*Math.sin(k)]},
+  {t:"Круг",f:k=>[.5+.36*Math.cos(k),.5+.36*Math.sin(k)]},
+  {t:"Восьмёрка",f:k=>[.5+.4*Math.sin(k),.5+.3*Math.sin(2*k)]}
+ ];
+ const NEED=3.2;let ph=0,prog=0,tm=0,last=0,raf=0,fp=null,stage="follow",blinks=0;
+ modal(`<h3>Разминка для глаз</h3>
+  <p id="et">Держи палец на светлячке и следи за ним глазами. Голову не поворачивай.</p>
+  <div id="eb"><div class="eyes-arena" id="ar"><div class="fly" id="fly"></div><div class="finger" id="fg"></div></div></div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="gym-msg" id="em">${PH[0].t}</div>
+  <button class="btn ghost" id="quit">Потом</button>`,s=>{
+  const ar=s.querySelector("#ar"),fly=s.querySelector("#fly"),fg=s.querySelector("#fg"),pb=s.querySelector("#pb"),em=s.querySelector("#em"),et=s.querySelector("#et"),eb=s.querySelector("#eb");
+  const setP=v=>pb.style.width=Math.min(100,v*100)+"%";
+  const pt=ev=>{const r=ar.getBoundingClientRect();return [ev.clientX-r.left,ev.clientY-r.top]};
+  ar.addEventListener("pointerdown",ev=>{ev.preventDefault();ac();try{ar.setPointerCapture(ev.pointerId)}catch(_){}fp=pt(ev);fg.style.display="block"});
+  ar.addEventListener("pointermove",ev=>{if(fp)fp=pt(ev)});
+  const up=()=>{fp=null;fg.style.display="none"};ar.addEventListener("pointerup",up);ar.addEventListener("pointercancel",up);
+  const loop=t=>{if(!document.body.contains(s)||stage!=="follow"){cancelAnimationFrame(raf);return}
+   const dt=last?Math.min(.05,(t-last)/1000):0;last=t;tm+=dt*1.9;
+   const W=ar.clientWidth,H=ar.clientHeight;const [x,y]=PH[ph].f(tm);const fx=x*W,fy=y*H;
+   fly.style.transform=`translate(${fx}px,${fy}px)`;
+   if(fp){fg.style.transform=`translate(${fp[0]}px,${fp[1]}px)`;fg.style.left="0";fg.style.top="0"}
+   const on=fp&&Math.hypot(fp[0]-fx,fp[1]-fy)<46;fly.classList.toggle("on",!!on);
+   if(on){prog+=dt;setP(prog/NEED)}
+   if(prog>=NEED){ph++;prog=0;setP(0);sfx.rep(ph*2);buzz(15);
+    if(ph>=PH.length){stage="blink";startBlink();return}
+    em.textContent=PH[ph].t+" "+["👀","🙂","✨"][ph-1]}
+   raf=requestAnimationFrame(loop)};
+  raf=requestAnimationFrame(loop);
+  function startBlink(){
+   et.textContent="Теперь поморгай: каждый тап по Белуге — одно моргание.";em.textContent="Моргания: 0/8";
+   eb.innerHTML=`<button class="blinker" id="bk" aria-label="Моргнуть">${heroSVG()}</button>`;
+   const bk=eb.querySelector("#bk");
+   bk.onclick=()=>{if(stage!=="blink")return;blinks++;sfx.hero();bk.classList.add("blink");setTimeout(()=>bk.classList.remove("blink"),140);
+    em.textContent=`Моргания: ${blinks}/8`;setP(blinks/8);if(blinks>=8){stage="far";startFar()}};
+  }
+  function startFar(){
+   et.textContent="Теперь посмотри вдаль: в окно или на дальнюю стену. 10 секунд.";
+   eb.innerHTML=`<div class="far">🌙<br>🏙️</div>`;let left=10;em.textContent=left+"…";setP(0);
+   const iv=setInterval(()=>{if(!document.body.contains(s)){clearInterval(iv);return}left--;setP((10-left)/10);em.textContent=left>0?left+"…":"";
+    if(left<=0){clearInterval(iv);finish()}},1000);
+  }
+  function finish(){
+   S.eyes=true;save();sfx.win();
+   const b=document.getElementById("board");if(b)b.classList.remove("blurry");
+   const ebtn=document.getElementById("eyesbtn");if(ebtn)ebtn.hidden=true;
+   updateHUD();
+   modal(`<h3>Зрение как у совы 🦉</h3>
+    <div class="stream">${heroSVG()}<p>Ого, я теперь вижу даже в подвале!</p></div>
+    <div class="row"><button class="btn" id="ok">Искать дальше</button></div>`,x=>x.querySelector("#ok").onclick=()=>{closeModal();think("так, теперь всё видно. где второй выход?")});
+  }
+  s.querySelector("#quit").onclick=()=>{stage="off";cancelAnimationFrame(raf);closeModal()};
  });
 }
 
 /* ---------- accuse & ending ---------- */
+function wrong(txt,back){sfx.no();buzz(80);
+ modal(`<h3>Хмм, не сходится</h3><p>${txt}</p><p style="color:var(--muted)">Белуга, подумой ещё 🫶 Можно заглянуть на доску уличек.</p><div class="row"><button class="btn ghost" id="ck">📌 Доска</button><button class="btn" id="re">Ещё подумоть</button></div>`,x=>{
+  x.querySelector("#re").onclick=back;
+  x.querySelector("#ck").onclick=()=>{showCork();const b=document.querySelector("#cl");if(b){b.textContent="Назад";b.onclick=back}}});
+}
 function showAccuse(){
- modal(`<div class="live">● LIVE · 6 666 зрителей</div><h3>Кто виноват?</h3><p>Все улички на доске. Чат замер. Белуга, назови имя.</p>
+ modal(`<h3>Кто виноват?</h3><p>Все шесть уличек на доске. Улики врут, если читать их по одной. Сложи их вместе. Кто был в доме в ту ночь?</p>
   <div class="sus">${SUSPECTS.map(s=>`<button data-id="${s.id}"><span class="e">${s.e}</span><span class="nm">${s.nm}</span><span class="d">${s.d}</span></button>`).join("")}</div>
   <button class="btn ghost" id="ck">📌 Посмотреть доску</button>`,s=>{
   s.querySelector("#ck").onclick=()=>{showCork();const b=document.querySelector("#cl");if(b){b.textContent="Назад к подозреваемым";b.onclick=showAccuse}};
   s.querySelectorAll(".sus button").forEach(b=>b.onclick=()=>{const su=SUSPECTS.find(x=>x.id===b.dataset.id);
-   if(su.yes){showEnding()}else{sfx.no();buzz(80);
-    modal(`<h3>Хмм, не сходится</h3><p>${su.no}</p><p style="color:var(--muted)">трукрайм_таня: Белуга, я в тебя верю, подумой ещё 🫶</p><div class="row"><button class="btn" id="re">Ещё подумоть</button></div>`,x=>x.querySelector("#re").onclick=showAccuse)}});
+   if(su.yes)showMethod();else wrong(su.no,showAccuse)});
  });
 }
+function showMethod(){
+ sfx.creak();
+ const order=[2,0,1];
+ modal(`<h3>Зина. Но как?</h3><p>Зина была в Твери, а дверь заперта изнутри. Объясни, как она ето провернула, и дело закрыто.</p>
+  <div class="opts">${order.map(i=>`<button data-i="${i}">${METHODS[i].t}</button>`).join("")}</div>`,s=>{
+  s.querySelectorAll(".opts button").forEach(b=>b.onclick=()=>{const m=METHODS[+b.dataset.i];if(m.yes)showEnding();else wrong(m.no,showMethod)});
+ });
+}
+const medalSVG=`<svg viewBox="0 0 120 170" aria-hidden="true"><path d="M38 0h18l10 60H48z" fill="#ec4d68"/><path d="M64 0h18L72 60H54z" fill="#9ff0d0"/>
+ <circle cx="60" cy="110" r="50" fill="#f2c14e" stroke="#b88c2c" stroke-width="5"/><circle cx="60" cy="110" r="38" fill="#ffd36e" stroke="#e0a93a" stroke-width="3"/>
+ <path d="M60 84l7.6 15.4 17 2.5-12.3 12 2.9 16.9L60 122.8l-15.2 8 2.9-16.9-12.3-12 17-2.5z" fill="#fff6d8"/></svg>`;
 function showEnding(){
  S.solved=true;save();sfx.win();
  modal(`<h3>Дело раскрыто!</h3>
-  <div class="stream">${heroSVG()}<p>Чат, всё сходится. Тётя Г. купила снотворное и муку, испекла пирожулечки и принесла их в четверг вечером. Шляпа с цветочками в окне, полароид не врёт. Хозяева отказались продать ей дом.</p></div>
-  <p>Галина Павловна, 87 лет, всё отрицала ровно 4 минуты. Потом расплакалась и показала, куда ведёт старый лаз из подвала. Чат взорвался. Подписчиков стало в три раза больше.</p>
-  <p id="twist" style="opacity:0;transition:opacity 1.2s;color:var(--mint);font-family:var(--f-hand);font-size:20px">…но Галина Павловна поклялась, что в доме ни разу не была после 1994 года. Тогда кто всю ночь шагал по комнатам за тобой?</p>
+  <div class="stream">${heroSVG()}<p>Всё сходится. Ето Зина. В среду Вера узнала про ложки и брошку. В четверг Зина «уехала в Тверь», а вечером вернулась электричкой в 20:58. В 21:15 купила «Дрёмушку», подсыпала Вере в ромашковый чай и надела шляпу Галины: если кто увидит в окне, подумают на соседку. Полезла в сейф за письмом, но сейф не открылся. И ушла через подвальный лаз.</p></div>
+  <p>Зинаида Карповна, 67 лет, живёт в Твери у сестры. Брошку носит до сих пор. Белуга показала ей билет, и она молчала ровно 4 минуты. Потом сказала: «Я её только усыпила! Утром вернулась, а кровать пустая. Веру я больше не видела».</p>
+  <p id="twist" style="opacity:0;transition:opacity 1.2s;color:var(--mint);font-family:var(--f-hand);font-size:20px">Тогда Белуга достала конверт. Почерк на нём точь-в-точь как на записке про шляпку. «Узнай, что случилось с Верой. — В.»</p>
   <div id="gh" style="width:90px;align-self:center;opacity:0;transition:opacity 1.2s,transform 1.2s;transform:translateY(20px)">${ghostSVG}</div>
-  <p style="text-align:center;color:var(--muted)">Дело №1 закрыто · ★ ${Object.values(S.stars).reduce((a,b)=>a+b,0)}/18<br>Дело №2: скоро…</p>
-  <p style="text-align:center;font-family:var(--f-hand);font-size:20px;color:var(--lamp)">Сделано специально для Белуги 🖤</p>
-  <div class="row"><button class="btn" id="fin">К делу</button></div>`,s=>{
+  <div class="row"><button class="btn" id="md">Получить награду 🏅</button></div>`,s=>{
   setTimeout(()=>{const t=s.querySelector("#twist");if(t)t.style.opacity="1";sfx.step()},2200);
   setTimeout(()=>{const g=s.querySelector("#gh");if(g){g.style.opacity="1";g.style.transform="none"}sfx.creak()},3600);
-  s.querySelector("#fin").onclick=showMap;
+  s.querySelector("#md").onclick=showMedal;
  });
+}
+function showMedal(){
+ sfx.win();buzz([30,40,30,40,60]);
+ const total=Object.values(S.stars).reduce((a,b)=>a+b,0);
+ modal(`<div class="medal">${medalSVG}<b>Медаль «Самая сообразительная девочка»</b>
+  <p>Вручается Белуге за то, что раскрыла дело, которое тридцать лет не могли раскрыть взрослые следователи. А ещё за кудряшки, храбрость и мощулечку 💪</p></div>
+  <p style="text-align:center;color:var(--muted)">Дело №1 закрыто · ★ ${total}/18<br>Дело №2 «Где Вера?»: скоро…</p>
+  <p style="text-align:center;font-family:var(--f-hand);font-size:20px;color:var(--lamp)">Сделано специально для Белуги 🖤</p>
+  <div class="row"><button class="btn" id="fin">К делу</button></div>`,s=>s.querySelector("#fin").onclick=showMap);
 }
 
 showTitle();
