@@ -387,7 +387,7 @@ function showMap(){
 const LETTER=`<div class="env"><div class="to">БЕЛУГЕ</div>Ты дочитываешь трукрайм до конца, даже когда страшно. Поэтому пишу тебе.<br><br>Узнай, что случилось с Верой Шуршаловой. Ключ подойдёт к двери.<br><br>— В.</div>`;
 function showPrologue(k){
  const P=[
-  {h:"Пятница, 23:47",p:"Белуга едет домой из зала. Ножки гудят, кудряшки мокрые. Электричка встаёт на Сходне: «по техническим причинам». Следующая через сорок минут."},
+  {h:"Пятница, 23:47",p:"Белуга едет домой из зала. Ноги гудят, кудри ещё мокрые. Электричка встаёт на Сходне: «по техническим причинам». Следующая через сорок минут."},
   {h:"Дом у платформы",p:"Прямо у станции стоит старый дом с заколоченными окнами. Говорят, в нём никто не живёт с 1994 года. Но в одном окне горит свет. Тёплый, жёлтый. И кто-то задёргивает занавеску."},
   {h:"Конверт",p:"На калитке висит почтовый ящик. Из него торчит конверт. На конверте её имя. Внутри старый ключ и записка:",letter:true}
  ][k];
@@ -454,7 +454,7 @@ function startGame(idx){
  el.querySelector("#eyesbtn").onclick=offerEyes;
  el.querySelector("#snd").onclick=e=>{S.sound=!S.sound;save();e.currentTarget.textContent=S.sound?"🔊":"🔇"};
  el.querySelector("#undo").onclick=()=>{if(!G.hist.length||G.done)return;const s=G.hist.pop();restore(s);G.moves--;sfx.slide();updateHUD()};
- el.querySelector("#restart").onclick=()=>{if(G.done)return;if(G.hist.length){restore(G.hist[0]);G.hist=[];G.moves=0;sfx.creak();updateHUD();think("заново. умные девочки так и делают")}};
+ el.querySelector("#restart").onclick=()=>{if(G.done)return;if(G.hist.length){restore(G.hist[0]);G.hist=[];G.moves=0;sfx.creak();updateHUD();think("заново. свежий взгляд")}};
  requestAnimationFrame(()=>{layout();think(pick(THINK.start));if(ROOMTHINK[idx])setTimeout(()=>G&&G.idx===idx&&think(ROOMTHINK[idx]),3500);if(idx===5&&!S.eyes)G.eyeT=setTimeout(()=>tiredEyes(true),2600)});
 }
 function snapState(){return {p:G.pieces.map(p=>[p.r,p.c]),h:[G.hero.r,G.hero.c]}}
@@ -738,7 +738,7 @@ function showMedal(){
  sfx.win();buzz([30,40,30,40,60]);
  const total=Object.values(S.stars).reduce((a,b)=>a+b,0);
  modal(`<div class="medal">${medalSVG}<b>Медаль «Самая сообразительная девочка»</b>
-  <p>Вручается Белуге за то, что раскрыла дело, которое тридцать лет не могли раскрыть взрослые следователи. А ещё за кудряшки, храбрость и мощулечку 💪</p></div>
+  <p>Вручается Белуге за дело, которое тридцать лет пылилось в архиве, а она раскрыла его за один вечер. И за храбрость, кудри и мощулечку 💪</p></div>
   <p style="text-align:center;color:var(--muted)">Дело №1 закрыто · ★ ${total}/18<br>Дело №2 «Где Вера?»: скоро…</p>
   <p style="text-align:center;font-family:var(--f-hand);font-size:20px;color:var(--lamp)">Сделано специально для Белуги 🖤</p>
   <div class="row"><button class="btn" id="fin">К делу</button></div>`,s=>s.querySelector("#fin").onclick=showMap);
