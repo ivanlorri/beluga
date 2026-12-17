@@ -2,7 +2,7 @@ function mountBreaks(title,{app,h,S,save,showTitle,sfx,modal,closeModal}){
   const games=[
     ['Собери пазл','Ёжик и сонный котёнок','<img alt="" src="hedgehog.jpg">'],
     ['Раскрась экскаватор','Раскраска по номерам','🎨'],
-    ['Что на пикнике?','Найди три предмета','🧺']
+    ['Три улики','Найди три предмета','🔎']
   ];
   const shelf=title.querySelector('.shelf');
   S.breaks ??= {};
@@ -20,7 +20,7 @@ function mountBreaks(title,{app,h,S,save,showTitle,sfx,modal,closeModal}){
   }
   function showAward(i){
     modal(`<div class="medal">${medal(i)}<b>${awards[i]}</b>
-      <p>${['Кать, кусочек за кусочком — и всё на своих местах!','Все 11 участков раскрашены. Даже ковшик!','Среди 49 предметов ты нашла всё для чая!'][i]}</p></div>
+      <p>${['Кать, кусочек за кусочком — и всё на своих местах!','Все 11 участков раскрашены. Даже ковшик!','Ты нашла все три предмета среди 49. Суббота спасена!'][i]}</p></div>
       <div class="row"><button class="btn">Забрать медаль</button></div>`,sheet=>sheet.querySelector('button').onclick=closeModal);
   }
   games.forEach(([name,caption,icon],i)=>{
@@ -64,7 +64,7 @@ function mountBreaks(title,{app,h,S,save,showTitle,sfx,modal,closeModal}){
       msg.className='note';
       msg.textContent=message;
       const next=i===0&&!hard;
-      const go=h(`<button class="btn">${next?'Теперь котёнок →':i===0?'К раскраске →':i===1?'На пикник →':'На главную'}</button>`);
+      const go=h(`<button class="btn">${next?'Теперь котёнок →':i===0?'К раскраске →':i===1?'К поиску →':'На главную'}</button>`);
       go.onclick=()=>next?openGame(0,true):i===2?showTitle():openGame(i+1);
       view.append(go);
     }
@@ -115,31 +115,31 @@ function mountBreaks(title,{app,h,S,save,showTitle,sfx,modal,closeModal}){
     }else if(i===1){
       paint(board,controls,msg,footer,button,finish,sfx);
     }else{
-      const items=['☕','🍯','🍋'],names=['Кружка','Мёд','Лимон'];
+      const items=['tin','hose','hookah'],names=['Табак','Шланг','Кальян'];
       controls.classList.add('tray');
       const labels=items.map((icon,k)=>{
-        const tag=h(`<span>${icon} ${names[k]}</span>`);
+        const tag=h(`<span>${partyIcon(k)} ${names[k]}</span>`);
         controls.append(tag);
         return tag;
       });
-      msg.textContent='На пледе всё перемешалось. Найди три вещи для чаепития.';
-      const objects=shuffle([...items,...'🍊🍏🍞🍪🫖🍐🍓🧁🍎🍄🍵🍩🍍🥛🍉🥐🍒🍌🍰🧀🍇🥝🍬🍑🥯🍅🥑🍳🍫🍮🥞🍕🥥🥨🧃🍿🥕🍙🫐🥪🥭🥜🥧🧇🍦🍭']);
+      msg.textContent='У Белуги есть планы. Найди три предмета и узнаешь какие.';
+      const objects=shuffle([...items,...'🎧🍏🧵🍪🫖🎷🍓🧁🍎🍄🍵🍩🍍🥛🍉🎸🍒🍌🍰🧀🍇🪀🍬🍑🥯🍅🥑🍳🍫🍮🎺🍕🥥🥨🧃🍿🥕🍙🫐🥪🥭🥜🥧🧇🍦🍭']);
       board.classList.add('picnic');
       let found=0;
       objects.forEach((icon,k)=>{
         const id=items.indexOf(icon);
-        const item=button(board,icon,()=>{
+        const item=button(board,id<0?icon:partyIcon(id),()=>{
           if(id<0){sfx.miss();item.animate?.([{scale:1},{scale:.8},{scale:1}],220);return}
           item.disabled=true;
           labels[id].className='found';
           labels[id].textContent='✓ '+names[id];
           sfx.rep(++found*2);
-          msg.textContent=found===1?'Есть первая находка! Осталось две.':'Ещё одна вещь, и можно ставить чайник!';
+          msg.textContent=found===1?'Есть первая находка! Осталось две.':'Осталась одна улика!';
           if(found===3){
             controls.remove();
             board.className='canvas gift';
-            board.innerHTML=teaBear();
-            finish('Кать, это тебе на перерыв. Мне нравится с тобой болтать ☕');
+            board.innerHTML=invitation();
+            finish('Кать, после тяжёлой недели объявляется перекур. Составишь мне компанию?');
           }
         });
         if(id>=0)item.setAttribute('aria-label',names[id]);
@@ -219,31 +219,52 @@ function paint(board,controls,msg,footer,button,finish,sfx){
       update();
       if(count===regions.length){
         controls.remove();
-        finish('Экскаватор готов! Поехали откапывать вкусняшки.');
+        finish('Экскаватор готов! Поехали откапывать улики.');
       }
     };
   });
 }
-function teaBear(){
-  return `<svg viewBox="0 0 360 330" role="img" aria-label="Мишка с чашкой лимонного чая с мёдом" stroke="#512e40" stroke-width="5" stroke-linecap="round">
-    <rect width="360" height="330" fill="#ffdfb4" stroke="none"/>
-    <circle cx="180" cy="170" r="145" stroke="none" fill="#fff3cd"/>
-    <path fill="#c98860" d="M82 340V240Q180 123 278 240V340"/>
-    ${[90,270].map(x=>`<circle cx="${x}" cy="87" r="40" fill="#c98860"/><circle cx="${x}" cy="87" r="22" fill="#ffb399" stroke="none"/>`).join('')}
-    <rect x="69" y="46" width="222" height="175" rx="90" fill="#d99665"/>
-    <ellipse cx="180" cy="163" rx="49" ry="38" fill="#ffe2b7" stroke="none"/>
-    <path d="M108 132q10-15 20 0m104 0q10-15 20 0M168 163q12 16 24 0" fill="none"/>
-    <ellipse cx="180" cy="145" rx="11" ry="7" fill="#512e40"/>
-    <path d="M101 152h13m132 0h13" stroke="#ffab98" stroke-width="13"/>
-    <path d="M240 229C311 191 310 280 243 272" fill="none" stroke-width="13"/>
-    <path d="M105 214H255Q255 308 195 308H165Q105 308 105 214Z" fill="#8fe0ce"/>
-    <ellipse cx="180" cy="214" rx="75" ry="15" fill="#bc652e"/>
-    <circle cx="222" cy="207" r="25" fill="#ffdc50" stroke="#fff1ab"/>
-    <path d="M222 184v46m-23-23h46m-39-16 32 32m-32 0 32-32" stroke="#fff7cd" stroke-width="3"/>
-    <path d="M122 220q17 0 17 20a8 8 0 0 0 16 0q0-16 14-15" stroke="#ffbb34" stroke-width="9" fill="none"/>
-    <path d="M148 204q-15-9 0-22t0-22m27 48q-12-9 0-19" fill="none" stroke="white"/>
-    <g fill="#e1a271"><ellipse cx="100" cy="258" rx="33" ry="30"/><ellipse cx="260" cy="258" rx="33" ry="30"/></g>
-    <path d="M180 285c-39-24-11-40 0-24 11-16 39 0 0 24" fill="#ff766e" stroke="none"/>
-    <path d="M39 164v22m-11-11h22m272-42v20m-10-10h20M176 14v16m-8-8h16" stroke="#f59d44"/>
-  </svg>`;
+function partyIcon(id){
+  const art=[
+    `<rect x="7" y="13" width="50" height="43" rx="8" fill="#c45967"/>
+     <rect x="6" y="8" width="52" height="12" rx="5" fill="#ffcc78"/>
+     <path d="M22 46Q11 26 45 26Q47 52 22 46Z" fill="#9decaa"/>
+     <path d="M20 49L37 34" fill="none"/>`,
+    `<path d="M8 16V40C8 62 47 60 47 39S21 21 21 36S55 49 55 21" fill="none" stroke-width="10"/>
+     <path d="M8 16V40C8 62 47 60 47 39S21 21 21 36S55 49 55 21" fill="none" stroke="#f488a7" stroke-width="5"/>
+     <path d="M4 19V9H12V19Z M51 23L52 4H58L59 23Z" fill="#ffcb64"/>`,
+    `<path d="M27 29H37V40Q60 57 42 60H22Q4 57 27 40Z" fill="#66dbd7"/>
+     <path d="M32 13V36M18 18H46" stroke-width="5"/>
+     <path d="M21 4H43L38 14H26Z" fill="#fa936b"/>
+     <path d="M33 31Q56 28 54 46" fill="none"/>
+     <path d="M22 51H42" stroke="#e6ffff"/>`
+  ];
+  return `<svg viewBox="0 0 64 64" aria-hidden="true" stroke="#392747" stroke-linecap="round" stroke-linejoin="round" stroke-width="3">${art[id]}</svg>`;
+}
+function invitation(){
+  return `<svg viewBox="0 0 360 328" role="img" aria-label="Приглашение на кальян. Суббота, 17:00, Химки">
+    <rect width="360" height="328" fill="#483464"/>
+    <circle cx="180" cy="142" r="115" fill="#60447a"/>
+    <path d="M0 195Q180 152 360 195V330H0Z" fill="#332443"/>
+    <g fill="#ffda87"><path d="M62 43a31 31 0 1 0 39 40Q54 85 62 43"/>
+    <path d="M284 38l4 14 14 4-14 4-4 14-4-14-14-4 14-4Z M99 97l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z M45 125l3 9 9 3-9 3-3 9-3-9-9-3 9-3Z"/></g>
+    <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M174 51C205 35 133 32 186 12M191 48Q208 43 198 30" stroke="#d7bbff" stroke-width="5"/>
+      <path d="M180 126C287 66 354 211 262 211C191 211 239 122 281 155Q294 166 306 145" stroke="#281e39" stroke-width="15"/>
+      <path d="M180 126C287 66 354 211 262 211C191 211 239 122 281 155Q294 166 306 145" stroke="#ff95ac" stroke-width="8"/>
+      <path d="M306 145L320 112" stroke="#ffcb64" stroke-width="9"/>
+      <g stroke="#281e39" stroke-width="5">
+        <path d="M169 82H191V151H169Z" fill="#ffc365"/>
+        <path d="M151 56H209L193 82H167Z" fill="#ff956e"/>
+        <path d="M139 84H221L212 94H148Z" fill="#ffd46a"/>
+        <path d="M161 142H199V159Q247 212 206 217H154Q113 212 161 159Z" fill="#80dcd5"/>
+        <path d="M147 185Q166 176 180 185T213 185" stroke="#d1ffff"/>
+        <path d="M166 201q5-7 10 0m8 0q5-7 10 0" stroke-width="3"/>
+      </g>
+    </g>
+    <g transform="translate(49 143) scale(1.36)">${partyIcon(0).replace('<svg ','<svg width="64" height="64" ')}</g>
+    <g text-anchor="middle" font-family="Rubik, sans-serif" font-weight="800">
+      <text x="180" y="266" font-size="30" fill="#ffdc82">Суббота · 17:00</text>
+      <text x="180" y="302" font-size="24" fill="#a5efda">Химки</text>
+    </g></svg>`;
 }
