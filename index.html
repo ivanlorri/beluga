@@ -192,7 +192,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 
 <div id="app"></div>
 
-<script>
+<link rel="stylesheet" href="break.css"><script src="break.js"></script><script>
 (function(){
 "use strict";
 const N=6;
@@ -349,6 +349,7 @@ function showTitle(){
   <button class="btn" id="go">${started?"Продолжать расследовашки":"Начинашки"}</button>
   <div class="hint">Лучше играть со звуком. И на работе.</div></section>`);
  app.appendChild(el);
+ mountBreaks(el,{app,h,S,save,showTitle,sfx,toast});
  el.querySelector("#go").onclick=()=>{ac();if(!started){showPrologue(0)}else showMap()};
 }
 
