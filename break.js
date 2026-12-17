@@ -1,18 +1,41 @@
-function mountBreaks(title,{app,h,S,save,showTitle,sfx,toast}){
+function mountBreaks(title,{app,h,S,save,showTitle,sfx,modal,closeModal}){
   const games=[
     ['Собери пазл','Ёжик и сонный котёнок','<img alt="" src="hedgehog.jpg">'],
     ['Раскрась экскаватор','Раскраска по номерам','🎨'],
     ['Что на пикнике?','Найди три предмета','🧺']
   ];
-  const shelf=h('<div class="shelf"><h2>Белуга на перерыве</h2></div>');
-  title.append(shelf);
+  const shelf=title.querySelector('.shelf');
   S.breaks ??= {};
+  const awards=['За терпение','За старание','За внимательность'];
+  const earned=[S.breaks.hedgehog||S.breaks.kitten,S.breaks[1],S.breaks[2]];
+  const ribbon=['#ff879e','#94e8da','#bca1ff'];
+  function medal(i){
+    return `<svg viewBox="0 0 90 104" aria-hidden="true">
+      <path d="M12 2H36L60 43H36Z M54 2H78L54 43H30Z" fill="${ribbon[i]}"/>
+      <circle cx="45" cy="63" r="37" fill="#cc7c2d"/>
+      <circle cx="45" cy="60" r="36" fill="#ffd46a" stroke="#fff1ab" stroke-width="3"/>
+      <circle cx="45" cy="60" r="28" fill="#ffb940" stroke="#e69231" stroke-width="2"/>
+      <text x="45" y="72" font-size="33" text-anchor="middle">${['🧩','🎨','🔍'][i]}</text>
+    </svg>`;
+  }
+  function showAward(i){
+    modal(`<div class="medal">${medal(i)}<b>${awards[i]}</b>
+      <p>${['Кать, кусочек за кусочком — и всё на своих местах!','Все 11 участков раскрашены. Даже ковшик!','Среди 49 предметов ты нашла всё для чая!'][i]}</p></div>
+      <div class="row"><button class="btn">Забрать медаль</button></div>`,sheet=>sheet.querySelector('button').onclick=closeModal);
+  }
   games.forEach(([name,caption,icon],i)=>{
-    const done=i===0?S.breaks.hedgehog&&S.breaks.kitten:S.breaks[i];
-    const card=h(`<button><span class="badge">${icon}</span><span><b>${name}</b><small>${caption}</small></span><i>${done?'✓':'›'}</i></button>`);
+    const card=h(`<button class="${earned[i]?'cleared':'fresh'}"><span class="badge">${icon}</span><span>
+      <b>${name}</b><small>${caption}</small></span><i>${earned[i]?'✓':'Новое'}</i></button>`);
     card.onclick=()=>openGame(i);
     shelf.append(card);
   });
+  const collection=h(`<div class="collection"><h2>Мои медали · ${earned.filter(Boolean).length}/3</h2></div>`);
+  awards.forEach((name,i)=>{
+    const prize=h(`<button ${earned[i]?'':'disabled'}>${medal(i)}<span>${name}</span></button>`);
+    prize.onclick=()=>showAward(i);
+    collection.append(prize);
+  });
+  title.append(collection);
   function openGame(i,hard=false){
     const view=h(`<section class="screen break">
       <div class="g-top"><button class="icon-btn" aria-label="На главную">←</button>
@@ -36,6 +59,8 @@ function mountBreaks(title,{app,h,S,save,showTitle,sfx,toast}){
       save();
       sfx.win();
       footer.replaceChildren();
+      const prize=button(footer,medal(i)+' Медаль «'+awards[i]+'»',()=>showAward(i));
+      prize.className='prize';
       msg.className='note';
       msg.textContent=message;
       const next=i===0&&!hard;

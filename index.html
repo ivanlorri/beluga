@@ -343,13 +343,13 @@ function showTitle(){
  stopGame();
  app.innerHTML="";
  const started=Object.keys(S.stars).length>0;
- const el=h(`<section class="screen" id="title">${houseSVG}
+ const el=h(`<section class="screen" id="title">
   <h1>Белуга<br>расследоваит</h1>
-  <div class="case">Дело №1. Дом Шуршаловых<br>станция Сходня, Химки</div>
-  <button class="btn" id="go">${started?"Продолжать расследовашки":"Начинашки"}</button>
-  <div class="hint">Лучше играть со звуком. И на работе.</div></section>`);
+  <div class="shelf"><h2>Выбери уровень</h2>
+   <button id="go"><span class="badge house-icon">${houseSVG}</span><span><b>Дом Шуршаловых</b><small>${S.solved?"Дело раскрыто":started?"Продолжить расследование":"Начать расследование"}</small></span><i>›</i></button>
+  </div></section>`);
  app.appendChild(el);
- mountBreaks(el,{app,h,S,save,showTitle,sfx,toast});
+ mountBreaks(el,{app,h,S,save,showTitle,sfx,modal,closeModal});
  el.querySelector("#go").onclick=()=>{ac();if(!started){showPrologue(0)}else showMap()};
 }
 
@@ -380,8 +380,8 @@ function showMap(){
  el.querySelector("#letter").onclick=()=>modal(`<h3>Письмо</h3>${LETTER}<div class="row"><button class="btn" id="cl">Закрыть</button></div>`,x=>x.querySelector("#cl").onclick=closeModal);
  const acc=el.querySelector("#accuse");if(acc)acc.onclick=showAccuse;
  let armed=false;const rs=el.querySelector("#reset");
- rs.onclick=()=>{if(!armed){armed=true;rs.textContent="точно? нажми ещё раз — всё сотрётся";setTimeout(()=>{armed=false;rs.textContent="начать дело заново"},3000);return}
-  S={stars:{},clues:[],str:0,solved:false,sound:S.sound,seenTip:false};save();showTitle()};
+ rs.onclick=()=>{if(!armed){armed=true;rs.textContent="сбросить прогресс расследования?";setTimeout(()=>{armed=false;rs.textContent="начать дело заново"},3000);return}
+  S={breaks:S.breaks,stars:{},clues:[],str:0,solved:false,sound:S.sound,seenTip:false};save();showTitle()};
 }
 
 /* ---------- prologue & room intro ---------- */
