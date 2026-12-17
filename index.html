@@ -192,7 +192,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 
 <div id="app"></div>
 
-<link rel="stylesheet" href="break.css"><script src="break.js"></script><script>
+<link rel="stylesheet" href="break.css?v=2"><script src="break.js?v=2"></script><script>
 (function(){
 "use strict";
 const N=6;
@@ -381,7 +381,7 @@ function showMap(){
  const acc=el.querySelector("#accuse");if(acc)acc.onclick=showAccuse;
  let armed=false;const rs=el.querySelector("#reset");
  rs.onclick=()=>{if(!armed){armed=true;rs.textContent="сбросить прогресс расследования?";setTimeout(()=>{armed=false;rs.textContent="начать дело заново"},3000);return}
-  S={breaks:S.breaks,stars:{},clues:[],str:0,solved:false,sound:S.sound,seenTip:false};save();showTitle()};
+  S={breaks:S.breaks,puzzles:S.puzzles,painting:S.painting,roomQuest:S.roomQuest,stars:{},clues:[],str:0,solved:false,sound:S.sound,seenTip:false};save();showTitle()};
 }
 
 /* ---------- prologue & room intro ---------- */
