@@ -192,7 +192,7 @@ button:focus-visible{outline:3px solid var(--mint);outline-offset:2px}
 
 <div id="app"></div>
 
-<link rel="stylesheet" href="break.css?v=2"><script src="break.js?v=2"></script><script>
+<link rel="stylesheet" href="break.css?v=3"><script src="break.js?v=3"></script><script>
 (function(){
 "use strict";
 const N=6;
@@ -293,6 +293,11 @@ function whoosh(dur,freq,vol){const a=ac();if(!a)return;const t=a.currentTime;co
  const g=a.createGain();g.gain.value=vol;s.connect(f).connect(g).connect(BUS);s.start(t)}
 const PENTA=[69,72,74,76,79,81]; // A minor pentatonic
 const sfx={
+ fanfare:()=>[60,64,67,72,67,72,76,79].forEach((note,i)=>{
+   const at=[0,.12,.24,.38,.72,.86,1,1.16][i];
+   bell(note,at,.16,i===7?1.8:.48);
+   bell(note-12,at,.09,i===7?1.5:.38);
+ }),
  slide:()=>{whoosh(.16,700,.35);soft(180,140,.12,.06)},
  hero:()=>bell(PENTA[Math.floor(Math.random()*PENTA.length)],0,.12,.8),
  step:()=>{soft(90,55,.35,.22);soft(85,50,.35,.16,.42)},

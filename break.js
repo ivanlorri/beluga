@@ -415,7 +415,44 @@ function hauntedRoom({board,controls,footer,msg,button,h,S,save,finish,sfx,modal
       board.className='canvas gift';
       board.innerHTML=invitation();
       delete S.roomQuest;
-      finish('Кать, после тяжёлой недели объявляется перекур. Составишь мне компанию?');
+      finish('Кать, после тяжёлой недели объявляется перекур!');
+      const reply=h(`<div class="reply"><strong aria-live="polite">Принять приглашение?</strong>
+        <div><button class="btn">Да!</button><button class="btn ghost">Нет</button></div></div>`);
+      board.after(reply);
+      const [yes,no]=reply.querySelectorAll('button');
+      const line=reply.querySelector('strong');
+      no.onclick=()=>{
+        sfx.no();
+        line.textContent='Ответ неправильный. Нажмите «ДА» 😉';
+        if(!matchMedia('(prefers-reduced-motion: reduce)').matches)
+          line.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:160,iterations:2});
+      };
+      yes.onclick=()=>{
+        sfx.fanfare();
+        line.textContent='И ЭТО ПРАВИЛЬНЫЙ ОТВЕТ!';
+        reply.classList.add('accepted');
+        yes.parentElement.remove();
+        msg.textContent='До встречи в субботу, Кать!';
+        if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+        const burst=h('<div class="burst" aria-hidden="true"></div>');
+        view.append(burst);
+        for(let i=0;i<80;i++){
+          const bit=document.createElement('i');
+          const side=i%2?1:-1;
+          const distance=side*(8+Math.random()*84);
+          const height=35+Math.random()*60;
+          const twist=side*(120+Math.random()*600);
+          if(i%7===0)bit.textContent=i%14?'🎉':'🎺';
+          else bit.style.background=['#ffc94e','#fa7091','#92f8db','#ab8bff','#ffefb5'][i%5];
+          bit.style.left=side>0?'0':'100%';
+          burst.append(bit);
+          bit.animate(Array.from({length:31},(_,j)=>{
+            const t=j/30;
+            return {transform:`translate(${distance*t}vw,${height*(4*t*t-4*t)+30*t*t}vh) rotate(${twist*t}deg)`,opacity:Math.min(1,(1-t)*5)};
+          }),{duration:1600+Math.random()*1100,delay:Math.random()*600,fill:'both'});
+        }
+        setTimeout(()=>burst.remove(),3400);
+      };
     }
   }
   function take(id,text){
