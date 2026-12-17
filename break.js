@@ -418,7 +418,8 @@ function hauntedRoom({board,controls,footer,msg,button,h,S,save,finish,sfx,modal
       finish('Кать, после тяжёлой недели объявляется перекур!');
       const reply=h(`<div class="reply"><strong aria-live="polite">Принять приглашение?</strong>
         <div><button class="btn">Да!</button><button class="btn ghost">Нет</button></div></div>`);
-      board.after(reply);
+      const venue=h('<a class="venue" href="https://myata-khimki.ru/" target="_blank" rel="noopener noreferrer">Мята Химки · Посмотреть место ↗</a>');
+      board.after(venue,reply);
       const [yes,no]=reply.querySelectorAll('button');
       const line=reply.querySelector('strong');
       no.onclick=()=>{

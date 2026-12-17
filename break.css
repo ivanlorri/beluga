@@ -121,3 +121,4 @@
 .burst i{position:absolute;top:82%;font:normal 30px/1 sans-serif}
 .burst i:empty{width:9px;height:16px;border-radius:2px}
 @media(max-height:700px){.quest .gift{width:min(100%,35dvh)}.reply strong{font-size:17px}.quest .note{font-size:20px}}
+.quest .venue{display:block;align-self:center;color:var(--mint);font-size:15px;font-weight:600;text-underline-offset:4px;padding:12px 8px;margin:-6px 0;border-radius:12px}.quest .venue:is(:focus-visible,:hover){background:var(--plum)}
